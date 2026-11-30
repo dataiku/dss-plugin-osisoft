@@ -4,6 +4,9 @@
         "description": "Browse PI event frames",
         "icon": "icon-pi-system icon-cogs"
     },
+    "cobuild": {
+        "supported": true
+    },
     "readable": true,
     "writable": true,
     "kind": "PYTHON",

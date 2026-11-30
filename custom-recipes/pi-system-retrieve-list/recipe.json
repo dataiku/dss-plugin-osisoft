@@ -4,6 +4,9 @@
         "description": "Retrieve PI values from list of tags",
         "icon": "icon-pi-system icon-cogs"
     },
+    "cobuild": {
+        "supported": true
+    },
     "kind": "PYTHON",
     "selectableFromDataset": "input_dataset",
     "inputRoles": [

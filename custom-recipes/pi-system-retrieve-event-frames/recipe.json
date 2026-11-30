@@ -4,6 +4,9 @@
         "description": "Retrieve attribute values from list of event frames",
         "icon": "icon-pi-system icon-cogs"
     },
+    "cobuild": {
+        "supported": true
+    },
     "kind": "PYTHON",
     "selectableFromDataset": "input_dataset",
     "inputRoles": [

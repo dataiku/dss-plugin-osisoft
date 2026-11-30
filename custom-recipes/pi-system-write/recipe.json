@@ -4,6 +4,9 @@
         "description": "Write values to tags",
         "icon": "icon-pi-system icon-pencil"
     },
+    "cobuild": {
+        "supported": true
+    },
     "kind": "PYTHON",
     "selectableFromDataset": "input_dataset",
     "inputRoles": [
