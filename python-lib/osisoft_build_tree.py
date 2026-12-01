@@ -24,15 +24,15 @@ def build_af_element_tree(client, database_url, page_size=1000):
             raise RuntimeError(page[OSIsoftConstants.DKU_ERROR_KEY])
         for item in page.get("Items") or []:
             details = get_item_details(item)
-            canonical_path = details.get("path")
-            for path in [canonical_path, *(details.get("paths") or [])]:
+            origin_element_path = details.get("path")
+            for path in [origin_element_path, *(details.get("paths") or [])]:
                 if not path or path in nodes_by_path:
                     continue
                 nodes_by_path[path] = {
                     "category_names": [],
                     **details,
                     "true_path": path,
-                    "is_weak": path != canonical_path,
+                    "is_weak": path != origin_element_path,
                     "children": [],
                 }
         next_url = get_next_page_url(page)
