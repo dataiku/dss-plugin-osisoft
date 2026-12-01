@@ -19,7 +19,6 @@ def build_af_element_tree(client, database_url, page_size=1000):
         ),
     }
     nodes_by_path = {}
-    database_paths = set()
     while next_url:
         page = client.get(next_url, params=params, headers={})
         if OSIsoftConstants.DKU_ERROR_KEY in page:
@@ -30,7 +29,6 @@ def build_af_element_tree(client, database_url, page_size=1000):
             for path in [canonical_path, *(details.get("paths") or [])]:
                 if not path or path in nodes_by_path:
                     continue
-                database_paths.add("\\".join(path.split("\\", 4)[:4]))
                 nodes_by_path[path] = {
                     "category_names": [],
                     **details,
@@ -41,24 +39,12 @@ def build_af_element_tree(client, database_url, page_size=1000):
         next_url = get_next_page_url(page)
         params = {}
 
-    if not database_paths:
-        return []
-    if len(database_paths) == 1:
-        database_path = database_paths.pop()
-    else:
-        database = client.get(database_url, params={"selectedFields": "Path"}, headers={})
-        if OSIsoftConstants.DKU_ERROR_KEY in database:
-            raise RuntimeError(database[OSIsoftConstants.DKU_ERROR_KEY])
-        database_path = database["Path"]
-
     tree = []
-    database_prefix = database_path + "\\"
+
     for path, node in nodes_by_path.items():
-        if not path.startswith(database_prefix):
-            continue
         parent_path = path.rsplit("\\", 1)[0]
-        if parent_path == database_path:
+        if parent_path not in nodes_by_path:
             tree.append(node)
-        elif parent_path in nodes_by_path:
+        else:
             nodes_by_path[parent_path]["children"].append(node)
     return tree
