@@ -5,7 +5,6 @@ from osisoft_plugin_common import get_item_details, get_next_page_url
 def build_af_element_tree(client, database_url, page_size=1000):
     """Retrieve the AF hierarchy and return nested nodes for each element path.
 
-    The batch_size argument is retained for compatibility.
     """
     database_url = database_url.rstrip("/")
     next_url = f"{database_url}/elements"
