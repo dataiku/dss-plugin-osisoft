@@ -1,5 +1,7 @@
 # Changelog
 
+## [Version 1.5.0](https://github.com/dataiku/dss-plugin-pi-server/releases/tag/v1.5.0) - Enhancement release - 2026-12-04
+
 ## [Version 1.4.5](https://github.com/dataiku/dss-plugin-pi-server/releases/tag/v1.4.5) - Enhancement release - 2026-10-21
 
 - Optimization of memory usage for transpose recipe
