@@ -51,5 +51,9 @@ def test_run_pisystem_multiwrite(user_dss_clients):
     dss_scenario.run(user_dss_clients, project_key=TEST_PROJECT_KEY, scenario_id="MULTIWRITE")
 
 
+def test_run_pisystem_transpose_w_decimals_timestamps(user_dss_clients):
+    dss_scenario.run(user_dss_clients, project_key="PI_PLUGIN_REPORT", scenario_id="TRANSPOSEWDECIMALSTIME")
+
+
 def test_run_pisystem_tanspose_w_random_timestamps(user_dss_clients):
     dss_scenario.run(user_dss_clients, project_key="PI_PLUGIN_REPORT", scenario_id="TRANSPOSEWRANDOMTIMESTAMPS")
