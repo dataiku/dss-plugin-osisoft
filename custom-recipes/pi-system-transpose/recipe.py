@@ -42,10 +42,7 @@ def parse_timestamp_and_value(line):
 
 
 def get_timestamp_key(timestamp):
-    if isinstance(timestamp, str):
-        if len(timestamp) < 4 or not timestamp[:4].isdigit():
-            return None
-    elif not isinstance(timestamp, datetime):
+    if not isinstance(timestamp, (str, datetime)):
         return None
     try:
         parsed_timestamp = pd.Timestamp(timestamp)
