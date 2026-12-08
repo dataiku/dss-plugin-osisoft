@@ -43,12 +43,23 @@ def iter_input_rows(dataset):
         yield previous_row, True
 
 
+def collect_unique_column_names(results):
+    column_names = []
+    seen_columns = set()
+    for row in results:
+        for column_name in row:
+            if column_name not in seen_columns:
+                seen_columns.add(column_name)
+                column_names.append(column_name)
+    return column_names
+
+
 def write_results(writer, results, output_columns):
     if output_columns is None:
         default_columns = OSIsoftConstants.RECIPE_SCHEMA_PER_DATA_TYPE.get(data_type)
         if must_convert_object_to_string:
             default_columns = convert_schema_objects_to_string(default_columns)
-        result_columns = dict.fromkeys(column for row in results for column in row)
+        result_columns = collect_unique_column_names(results)
         combined_columns_description = get_combined_description(default_columns, result_columns)
         output_dataset.write_schema(combined_columns_description)
         output_columns = [column["name"] for column in combined_columns_description]
