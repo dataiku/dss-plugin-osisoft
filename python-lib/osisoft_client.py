@@ -120,7 +120,7 @@ class OSIsoftClient(object):
         previous_item_timestamp = False
         while not done:
             logger.info("Attempting download items from {} to {}".format(start_date, end_date))
-            rows = self.get_rows_from_item(item, data_type, start_date=start_date, end_date=end_date, interval=interval,
+            rows = self.get_rows_from_item(item, data_type, yield_sub_items=False, start_date=start_date, end_date=end_date, interval=interval,
                                            sync_time=sync_time, boundary_type=boundary_type, record_boundary_type=record_boundary_type,
                                            can_raise=True, object_id=object_id,
                                            search_full_hierarchy=search_full_hierarchy, max_count=max_count,
@@ -411,7 +411,7 @@ class OSIsoftClient(object):
         )
         return json_response
 
-    def get_rows_from_item(self, item, data_type, **kwargs):
+    def get_rows_from_item(self, item, data_type, yield_sub_items=True, **kwargs):
         # item can be an pi tag, a path to an element or event frame
         has_more = True
         object_id = kwargs.get("object_id")
@@ -426,8 +426,12 @@ class OSIsoftClient(object):
                 json_response['object_id'] = "{}".format(object_id)
                 yield json_response
             items = json_response.get(OSIsoftConstants.API_ITEM_KEY, [json_response])
-            for item in items:
-                yield self.loop_sub_items(item)
+            if yield_sub_items:
+                for item in items:
+                    yield self.loop_sub_items(item)
+            else:
+                for item in items:
+                    yield item
 
     def get_link_from_item(self, item, data_type, **kwargs):
         can_raise = kwargs.get("can_raise", True)
@@ -905,6 +909,9 @@ class OSIsoftClient(object):
                 base_row = copy.deepcopy(row)
                 value = base_row.pop(OSIsoftConstants.API_VALUE_KEY)
                 if isinstance(value, dict):
+                    if "Good" in row and row.get("Good") is False:
+                        value["Errors"] = "Error {} : {}".format(value.get("Value"), value.get("Name"))
+                        value["Value"] = None
                     base_row.update(value)
                     return [base_row]
             return rows_to_append
