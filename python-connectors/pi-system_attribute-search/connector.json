@@ -4,6 +4,9 @@
         "description": "Search attributes in AF assets",
         "icon": "icon-pi-system icon-cogs"
     },
+    "cobuild": {
+        "supported": true
+    },
     "readable": true,
     "writable": true,
     "kind": "PYTHON",

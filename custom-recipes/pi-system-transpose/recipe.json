@@ -4,6 +4,9 @@
         "description": "Transpose PI values and synchronize them to one single attribute\n ⚠️ This recipe uses temporary cache on the DSS server's filesystem",
         "icon": "icon-dku-timeseries-resample icon-DKU_timeseries_resample"
     },
+    "cobuild": {
+        "supported": true
+    },
     "kind": "PYTHON",
     "selectableFromDataset": "input_dataset",
     "inputRoles": [

@@ -1,0 +1,6 @@
+- Use this recipe to send time-stamped values to PI streams identified by rows in a DSS dataset.
+- Bind one source dataset to `input_dataset` and a writable DSS result dataset to `api_output`. The DSS output stores write status; configure the remote destinations with input column mappings.
+- Set `credentials` to an accessible `basic-auth` preset with write permission. Use its default PI Web API server and have the user complete missing Basic or NTLM authentication in DSS settings. Use one confirmed server per run because the recipe reuses its first batch writer.
+- Set `webid_column` to the column with PI stream WebIDs, or `path_column` to the column with full PI paths. If both are set, `webid_column` takes precedence for every row. Set `time_column` and `value_column` to the sample timestamp and value columns.
+- Supply valid UTC timestamps in `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.ssssssZ` format. The batch writer validates timestamps and serializes values as strings.
+- Execution writes to PI in batches and can partially succeed. Run or retry remote writes only when authorized by the user's request. Inspect `Result` and `Error` in the DSS output and reconcile it with the input and PI destination before reporting success. The output's `Path` column contains the resolved WebID.
