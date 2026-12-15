@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 import dataiku
-from functools import cache
 from dataiku.customrecipe import get_input_names_for_role, get_recipe_config, get_output_names_for_role
 import pandas as pd
 from osisoft_safe_logger import SafeLogger
@@ -48,7 +47,6 @@ def parse_timestamp_and_value(line):
     return timestamp, value
 
 
-@cache
 def get_timestamp_key(timestamp):
     if isinstance(timestamp, str):
         if len(timestamp) < 4 or not timestamp[:4].isdigit():
