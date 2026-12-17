@@ -431,6 +431,7 @@ class OSIsoftClient(object):
                     yield self.loop_sub_items(item)
             else:
                 for item in items:
+                    item.pop("Links", None)
                     yield item
 
     def get_link_from_item(self, item, data_type, **kwargs):
