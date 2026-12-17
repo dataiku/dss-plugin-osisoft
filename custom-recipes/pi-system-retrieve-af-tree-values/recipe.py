@@ -259,23 +259,10 @@ path_column = config.get("path_column", "")
 input_parameters_dataset = dataiku.Dataset(input_dataset[0])
 
 should_parse_date = config.get("should_parse_date", False)
-if should_parse_date:
-    input_parameters_dataframe = input_parameters_dataset.get_dataframe()
-else:
-    input_parameters_dataframe = input_parameters_dataset.get_dataframe(parse_dates=False)
-do_duplicate_input_row = config.get("do_duplicate_input_row", False)
-input_columns = list(input_parameters_dataframe.columns)
-input_columns_types = list(input_parameters_dataframe.dtypes)
 input_schema = dataframe_schema(input_parameters_dataset)
 
-self_contained_mode = False
 if not path_column:
-    if assert_necessary_columns_in_dataset(input_columns):
-        self_contained_mode = True
-    else:
-        raise ValueError("There is no parameter column selected.")
-else:
-    input_columns = list(input_parameters_dataframe.columns) if do_duplicate_input_row else []
+    assert_necessary_columns_in_dataset(input_schema)
 
 output_schema_data_type = "All"
 start_time = config.get("start_time")
@@ -318,12 +305,13 @@ if transpose_summaries:
 columns_formater.set_schema(input_schema)
 with output_dataset.get_writer() as writer:
     output_writer = BufferedOutputWriter(output_dataset, writer, columns_formater, batch_size)
-    absolute_index = 0
-    batch_buffer_size = 0
-    buffer = []
-    if not input_parameters_dataframe.empty:
-        for index, input_parameters_row in input_parameters_dataframe.iterrows():
-            absolute_index += 1
+    chunk_start = 0
+    for input_parameters_dataframe in input_parameters_dataset.iter_dataframes(
+        chunksize=10000, parse_dates=should_parse_date
+    ):
+        buffer = []
+        chunk_end = chunk_start + len(input_parameters_dataframe)
+        for absolute_index, (_, input_parameters_row) in enumerate(input_parameters_dataframe.iterrows(), chunk_start):
             server_url = input_parameters_row.get(server_url_column, server_url) if use_server_url_column else server_url
             start_time = input_parameters_row.get(start_time_column, start_time) if use_start_time_column else start_time
             end_time = input_parameters_row.get(end_time_column, end_time) if use_end_time_column else end_time
@@ -340,11 +328,6 @@ with output_dataset.get_writer() as writer:
                     input_parameters_row
                 )
             path_column = "id"
-
-            duplicate_initial_row = {}
-            nb_rows_to_process = input_parameters_dataframe.shape[0]
-            for input_column in input_columns:
-                duplicate_initial_row[input_column] = input_parameters_row.get(input_column)
 
             if client is None or previous_server_url != server_url:
                 client = OSIsoftClient(
@@ -364,7 +347,7 @@ with output_dataset.get_writer() as writer:
             if download_strategy == "batch":
                 buffer.append(
                     {
-                        "initial_index": int(absolute_index - 1),
+                        "initial_index": absolute_index,
                         "WebId": object_id, "data_type": data_type,
                         "max_count": max_count,
                         "start_date": start_time,
@@ -386,13 +369,11 @@ with output_dataset.get_writer() as writer:
                         "maximum_points_returned": maximum_points_returned
                     }
                 )
-                batch_buffer_size += 1
-                if (batch_buffer_size >= batch_size) or (absolute_index == nb_rows_to_process):
+                if len(buffer) >= batch_size or absolute_index + 1 == chunk_end:
                     rows = client.get_rows_from_af_trees(
                         buffer,
                         transpose_summaries=transpose_summaries
                     )
-                    batch_buffer_size = 0
                     buffer = []
                 else:
                     continue
@@ -427,10 +408,12 @@ with output_dataset.get_writer() as writer:
                 else:
                     initial_index = row.get("initial_index")
                     if initial_index is None:
-                        initial_index = absolute_index - 1
+                        initial_index = absolute_index
                     try:
                         if initial_index not in input_rows_cache:
-                            input_rows_cache[initial_index] = input_row_to_dict(input_parameters_dataframe.loc[initial_index])
+                            input_rows_cache[initial_index] = input_row_to_dict(
+                                input_parameters_dataframe.iloc[initial_index - chunk_start]
+                            )
                         base = input_rows_cache[initial_index].copy()
                     except Exception as error:
                         base = {"Errors": "{}".format(error)}
@@ -440,6 +423,7 @@ with output_dataset.get_writer() as writer:
                     base.update(row)
                     output_writer.write_rows(client.iter_unnested_rows(base))
             output_writer.flush()
+        chunk_start = chunk_end
     output_writer.flush()
 
 processing_timer.stop()
